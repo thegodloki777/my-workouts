@@ -1,4 +1,4 @@
-# האימונים שלי — Philip's workout app (v1.8)
+# האימונים שלי — Philip's workout app (v1.9)
 
 Native Java Android app, no external dependencies, fully offline, Hebrew RTL,
 dark theme. Built with the manual pipeline in `~/workspace/android-toolchain/`
@@ -17,7 +17,7 @@ Default output: `~/workspace/your_files/my-workouts.apk`.
 ## Identity / signing
 
 - Package: `com.philip.workout` (keep forever — updates install over v1 and keep data)
-- versionCode 9, versionName 1.8 — **bump versionCode for every update Philip installs**
+- versionCode 10, versionName 1.9 — **bump versionCode for every update Philip installs**
 - minSdk 26, targetSdk 35, label "האימונים שלי"
 - Signed with `~/workspace/android-toolchain/keystore/debug.keystore`
   (alias `androiddebugkey`) — same key as the test app; never regenerate.
@@ -433,6 +433,37 @@ Android system default, Roboto + Noto Sans Hebrew fallback).
   v1.7 keeping all data. Compile-verified only (no emulator) —
   hotspot alignment and Heebo rendering on Philip's phone are the
   live test.
+
+## v1.9 animated thumbnails everywhere (Philip's recording, 2026-12-29)
+
+Philip's screen recording showed template preview thumbnails static;
+the multi-frame movement loops only played in session/detail. He
+asked for the animations in the lists too.
+
+- **All exercise thumbnails animate in place** wherever
+  `Assets.exerciseThumb` is used: template preview, exercise library
+  (including muscle-map filtered view and the add-exercise picker),
+  program builder / day edit, progress list, and the workout session
+  (as before). Exercise detail + tap-to-enlarge dialog unchanged.
+  Exercises without a bundled loop (35 of 92, incl. all abs and the
+  forearm group — no wger video) keep their static image/placeholder.
+- **Performance approach** (the reason lists were static in v1.4):
+  lists are ScrollView+LinearLayout with no recycling, so a central
+  thumb manager in `Assets` animates ONLY thumbnails actually on
+  screen. Static frame shows instantly; the AnimatedImageDrawable is
+  decoded lazily on first visibility, scaled to thumbnail display
+  size via ImageDecoder target size (not native 288px), started after
+  scrolling settles (120ms debounce), stopped immediately when it
+  scrolls off, on detach, or when the window loses focus (dialog /
+  another activity). At most 10 loops run concurrently (topmost rows
+  first; a screenful is ~6–9 rows) and at most 16 decoded loops are
+  cached — beyond that, off-screen loops are released back to their
+  static frame. API 26–27 keep static thumbnails as before.
+- Tap on a thumbnail still opens the animated enlarged dialog.
+- No schema/data/permission changes (still only VIBRATE), offline;
+  installs over v1.8 keeping all data. Compile-verified only (no
+  emulator) — scroll smoothness with animations on Philip's phone is
+  the live test.
 
 ## Deferred (explicitly not built)
 
